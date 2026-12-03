@@ -44,6 +44,6 @@ public class Silnik extends Komponent {
     public int getMoc() { return this.moc; }
     public int getCylindry() { return this.cylindry; }
     public float getPojemnosc() { return this.pojemnosc; }
-    public float getMaxObroty() { return this.pojemnosc; }
+    public float getMaxObroty() { return this.maxObroty; }
     public int getObroty() { return this.obroty; }
 }
