@@ -13,7 +13,7 @@ public class Position {
         float droga = dt * v;
         Position W = new Position(cel.x - this.x, cel.y - this.y);
         float vectorLength = (float)Math.sqrt(W.x*W.x + W.y*W.y);
-        if (droga > vectorLength) {
+        if (droga >= vectorLength) {
             this.x = cel.x;
             this.y = cel.y;
             return;

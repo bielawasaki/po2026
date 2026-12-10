@@ -11,6 +11,8 @@ public class Samochod {
     protected SkrzyniaBiegow skrzyniaBiegow;
     protected Silnik silnik;
 
+    protected Position cel;
+
     public Samochod(String model, String nrRejestracyjny, int predkoscMax, SkrzyniaBiegow skrzyniaBiegow, Silnik silnik) {
         this.model = model;
         this.nrRejestracyjny = nrRejestracyjny;
@@ -20,6 +22,7 @@ public class Samochod {
         this.silnik = silnik;
 
         this.position = new Position(0, 0);
+        this.cel = new Position(position.x, position.y);
     }
 
     public String getNrRejestracyjny() { return this.nrRejestracyjny; }
@@ -31,6 +34,32 @@ public class Samochod {
 
     public SkrzyniaBiegow getSkrzyniaBiegow() { return this.skrzyniaBiegow; }
     public Silnik getSilnik() { return this.silnik; }
+
+    public Position getCel() { return this.cel; }
+    public void setCel(Position newCel ) { this.cel = new Position(newCel.x, newCel.y); }
+
+    public boolean czyDotarlDoCelu() { return this.position.x == this.cel.x && this.position.y == this.cel.y; }
+
+    public float getPredkosc() {
+        if (!silnik.isWlaczony()) return 0;
+        if (skrzyniaBiegow.getSprzeglo().getStanSprzegla()) return 0;
+        if (skrzyniaBiegow.getAktualnyBieg() == 0) return 0;
+        if (czyDotarlDoCelu()) return 0;
+
+        float wspolczynnikObrotow = (float) silnik.getObroty() / silnik.getMaxObroty();
+        float wspolczynnikBiegu = (float) skrzyniaBiegow.getAktualnyBieg() / skrzyniaBiegow.getLiczbaBiegow();
+
+        return predkoscMax * wspolczynnikObrotow * wspolczynnikBiegu;
+    }
+
+    public void aktualizuj(float dt) {
+        float predkosc = getPredkosc();
+
+        if (predkosc <= 0)
+            return;
+
+        position.przemiesc(dt, predkosc / 3.6f, cel);
+    }
 
     public static void main(String[] args) {
         Silnik silnik1 = new Silnik("BMW mocarny silnik", 5000, 150, 300, 4, 3, 7000);

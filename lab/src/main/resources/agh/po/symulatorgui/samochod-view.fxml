@@ -7,6 +7,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="agh.po.symulatorgui.SamochodController"
             prefWidth="1000" prefHeight="600"
             style="-fx-background-color: #f1f5f9; -fx-font-size: 13px;">
     <top>
@@ -16,10 +17,8 @@
             <Region HBox.hgrow="ALWAYS"/>
             <Label text="Samochód:" style="-fx-text-fill: white;"/>
             <ComboBox fx:id="carComboBox" promptText="Wybierz samochód" prefWidth="190"/>
-            <Button fx:id="addCarButton" text="Dodaj nowy" minWidth="-Infinity" maxWidth="-Infinity"
-        style="-fx-padding: 6 16;"/>
-            <Button fx:id="deleteCarButton" text="Usuń" minWidth="-Infinity" maxWidth="-Infinity"
-        style="-fx-padding: 6 16;"/>
+            <Button fx:id="addCarButton" text="Dodaj nowy" disable="true" style="-fx-padding: 6 16;"/>
+            <Button fx:id="deleteCarButton" onAction="#onDeleteCarButton" text="Usuń" style="-fx-padding: 6 16;"/>
         </HBox>
     </top>
     <left>
@@ -48,8 +47,8 @@
                                     <TextField fx:id="carStateTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
                                 </GridPane>
                                 <HBox spacing="8">
-                                    <Button fx:id="startButton" text="Włącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                                    <Button fx:id="stopButton" text="Wyłącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="startButton" onAction="#onStartButton" text="Włącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="stopButton" onAction="#onStopButton" text="Wyłącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                                 </HBox>
                             </VBox>
                         </content>
@@ -72,8 +71,8 @@
                                     <TextField fx:id="rpmTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                                 </GridPane>
                                 <HBox spacing="8">
-                                    <Button fx:id="accelerateButton" text="Dodaj gazu" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                                    <Button fx:id="decelerateButton" text="Ujmij gazu" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="accelerateButton" onAction="#onAccelerateButton" text="Dodaj gazu" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="decelerateButton" onAction="#onDecelerateButton" text="Ujmij gazu" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                                 </HBox>
                             </VBox>
                         </content>
@@ -96,8 +95,8 @@
                                     <TextField fx:id="gearTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                                 </GridPane>
                                 <HBox spacing="8">
-                                    <Button fx:id="gearUpButton" text="Bieg w górę" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                                    <Button fx:id="gearDownButton" text="Bieg w dół" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="gearUpButton" onAction="#onGearUpButton" text="Bieg w górę" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="gearDownButton" onAction="#onGearDownButton" text="Bieg w dół" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                                 </HBox>
                             </VBox>
                         </content>
@@ -120,8 +119,8 @@
                                     <TextField fx:id="clutchStateTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                                 </GridPane>
                                 <HBox spacing="8">
-                                    <Button fx:id="pressClutchButton" text="Wciśnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                                    <Button fx:id="releaseClutchButton" text="Zwolnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="pressClutchButton" onAction="#onPressClutchButton" text="Wciśnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="releaseClutchButton" onAction="#onReleaseClutchButton" text="Zwolnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                                 </HBox>
                             </VBox>
                         </content>
@@ -134,10 +133,10 @@
         <VBox spacing="8">
             <padding><Insets top="12" right="14" bottom="14" left="8"/></padding>
             <Label text="Mapa symulacji" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-            <Pane fx:id="mapPane" VBox.vgrow="ALWAYS" minHeight="100"
+            <Pane fx:id="mapPane" onMouseClicked="#onMapClicked" VBox.vgrow="ALWAYS" minHeight="100"
                   style="-fx-background-color: #b7dfa3; -fx-border-color: #86ad75; -fx-border-radius: 4; -fx-background-radius: 4;">
                 <!-- Ikona samochodu z prostych figur JavaFX, bez zewnętrznych zasobów. -->
-                <Pane fx:id="carIcon" layoutX="25" layoutY="25" prefWidth="44" prefHeight="24">
+                <Pane fx:id="carIcon" prefWidth="44" prefHeight="24">
                     <Rectangle x="5" y="0" width="10" height="5" arcWidth="2" arcHeight="2" fill="#263238"/>
                     <Rectangle x="29" y="0" width="10" height="5" arcWidth="2" arcHeight="2" fill="#263238"/>
                     <Rectangle x="5" y="19" width="10" height="5" arcWidth="2" arcHeight="2" fill="#263238"/>

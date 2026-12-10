@@ -46,4 +46,5 @@ public class Silnik extends Komponent {
     public float getPojemnosc() { return this.pojemnosc; }
     public float getMaxObroty() { return this.maxObroty; }
     public int getObroty() { return this.obroty; }
+    public boolean isWlaczony() { return this.wlaczony; }
 }

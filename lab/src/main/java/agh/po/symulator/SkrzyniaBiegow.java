@@ -7,8 +7,6 @@ public class SkrzyniaBiegow extends Komponent {
     protected float aktualnePrzelozenie;
     protected Sprzeglo sprzeglo;
 
-    protected boolean wcisnieteSprzeglo;
-
     public SkrzyniaBiegow(String nazwa, float cena, float waga, String typ, int liczbaBiegow, Sprzeglo sprzeglo) {
         super(nazwa, cena, waga);
         this.typ = typ;
@@ -17,18 +15,18 @@ public class SkrzyniaBiegow extends Komponent {
     }
 
     public void wcisnijSprzeglo() {
-        if (wcisnieteSprzeglo) return;
-        wcisnieteSprzeglo = true;
+        if (sprzeglo.getStanSprzegla()) return;
+        sprzeglo.zmienStanSprzegla();
     }
 
     public void puscSprzeglo() {
-        if (!wcisnieteSprzeglo) return;
-        wcisnieteSprzeglo = false;
+        if (!sprzeglo.getStanSprzegla()) return;
+        sprzeglo.zmienStanSprzegla();
     }
 
     public void zmienBieg(int bieg) throws Exception {
-        if (bieg <= 0 || bieg > liczbaBiegow || bieg == this.aktualnyBieg) return;
-        if (!wcisnieteSprzeglo) {
+        if (bieg < 0 || bieg > liczbaBiegow || bieg == this.aktualnyBieg) return;
+        if (!sprzeglo.getStanSprzegla()) {
             throw new Exception("Sprzeglo musi byc wcisniete przy zmianie biegu");
         }
         this.aktualnyBieg = bieg;
