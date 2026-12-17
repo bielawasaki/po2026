@@ -1,6 +1,9 @@
 package agh.po.symulator;
 
-public class Samochod {
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class Samochod extends Thread {
     protected String nrRejestracyjny;
     protected String model;
     protected int predkoscMax;
@@ -12,6 +15,9 @@ public class Samochod {
     protected Silnik silnik;
 
     protected Position cel;
+    protected double kat = 0;
+
+    private final List<SamochodListener> listeners = new CopyOnWriteArrayList<>();
 
     public Samochod(String model, String nrRejestracyjny, int predkoscMax, SkrzyniaBiegow skrzyniaBiegow, Silnik silnik) {
         this.model = model;
@@ -23,6 +29,9 @@ public class Samochod {
 
         this.position = new Position(0, 0);
         this.cel = new Position(position.x, position.y);
+
+        setDaemon(true);
+        start();
     }
 
     public String getNrRejestracyjny() { return this.nrRejestracyjny; }
@@ -36,11 +45,15 @@ public class Samochod {
     public Silnik getSilnik() { return this.silnik; }
 
     public Position getCel() { return this.cel; }
-    public void setCel(Position newCel ) { this.cel = new Position(newCel.x, newCel.y); }
+    public synchronized void setCel(Position newCel) {
+        this.cel = new Position(newCel.x, newCel.y);
+        notifyListeners();
+    }
+    public double getKat() { return this.kat; }
 
-    public boolean czyDotarlDoCelu() { return this.position.x == this.cel.x && this.position.y == this.cel.y; }
+    public synchronized boolean czyDotarlDoCelu() { return this.position.x == this.cel.x && this.position.y == this.cel.y; }
 
-    public float getPredkosc() {
+    public synchronized float getPredkosc() {
         if (!silnik.isWlaczony()) return 0;
         if (skrzyniaBiegow.getSprzeglo().getStanSprzegla()) return 0;
         if (skrzyniaBiegow.getAktualnyBieg() == 0) return 0;
@@ -52,13 +65,104 @@ public class Samochod {
         return predkoscMax * wspolczynnikObrotow * wspolczynnikBiegu;
     }
 
-    public void aktualizuj(float dt) {
+    @Override
+    public void run() {
+        long lastTime = System.nanoTime();
+
+        while (!isInterrupted()) {
+            long now = System.nanoTime();
+
+            float dt = (now - lastTime) / 1_000_000_000f;
+            lastTime = now;
+
+            dt = Math.min(dt, 0.1f);
+
+            aktualizuj(dt);
+
+            try {
+                Thread.sleep(16);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+    }
+
+    public synchronized void aktualizuj(float dt) {
         float predkosc = getPredkosc();
 
         if (predkosc <= 0)
             return;
 
         position.przemiesc(dt, predkosc / 3.6f, cel);
+
+        float dx = cel.x - position.x;
+        float dy = cel.y - position.y;
+
+        if (Math.hypot(dx, dy) > 0.1) {
+            this.kat = Math.toDegrees(Math.atan2(dy, dx));
+        }
+
+        position.przemiesc(dt, predkosc / 3.6f, cel);
+
+        notifyListeners();
+    }
+
+    public void addListener(SamochodListener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(SamochodListener listener) {
+        listeners.remove(listener);
+    }
+
+    private void notifyListeners() {
+        for (SamochodListener listener : listeners) {
+            listener.update();
+        }
+    }
+
+    public synchronized void wlacz() {
+        silnik.uruchom();
+        notifyListeners();
+    }
+
+    public synchronized void wylacz() {
+        silnik.zatrzymaj();
+        notifyListeners();
+    }
+
+    public synchronized void dodajGazu() {
+        silnik.zwiekszObroty();
+        notifyListeners();
+    }
+
+    public synchronized void ujmijGazu() {
+        silnik.zmniejszObroty();
+        notifyListeners();
+    }
+
+    public synchronized void wcisnijSprzeglo() {
+        skrzyniaBiegow.wcisnijSprzeglo();
+        notifyListeners();
+    }
+
+    public synchronized void puscSprzeglo() {
+        skrzyniaBiegow.puscSprzeglo();
+        notifyListeners();
+    }
+
+    public synchronized void zwiekszBieg() throws Exception {
+        skrzyniaBiegow.zmienBieg(
+            skrzyniaBiegow.getAktualnyBieg() + 1
+        );
+        notifyListeners();
+    }
+
+    public synchronized void zmniejszBieg() throws Exception {
+        skrzyniaBiegow.zmienBieg(
+            skrzyniaBiegow.getAktualnyBieg() - 1
+        );
+        notifyListeners();
     }
 
     public static void main(String[] args) {

@@ -1,0 +1,79 @@
+<main class="panel">
+  <h1>{{ isRegistration ? 'Rejestracja' : 'Logowanie' }}</h1>
+
+  @if (!isRegistration && queryParams().has('retrySession')) {
+    <p role="alert">
+      Nie udało się sprawdzić zapisanej sesji.
+      <a routerLink="/home">Spróbuj ponownie</a>.
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div>
+      <label for="username">Nazwa użytkownika</label>
+      <input id="username" formControlName="username" autocomplete="username" required />
+
+      @if (form.controls.username.touched) {
+        @if (form.controls.username.hasError('required')) {
+          <p class="error">Wpisz nazwę użytkownika.</p>
+        } @else if (form.controls.username.hasError('pattern')) {
+          <p class="error">Użyj od 3 do 32 liter A–Z, cyfr lub podkreśleń.</p>
+        }
+      }
+    </div>
+
+    <div>
+      <label for="password">Hasło</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        [attr.autocomplete]="isRegistration ? 'new-password' : 'current-password'"
+        required
+      />
+
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        @if (form.controls.password.hasError('required')) {
+          <p class="error">Wpisz hasło.</p>
+        } @else {
+          <p class="error">Hasło musi mieć od 12 do 256 znaków.</p>
+        }
+      }
+    </div>
+
+    @if (isRegistration) {
+      <div>
+        <label for="passwordConfirm">Powtórz hasło</label>
+        <input
+          id="passwordConfirm"
+          type="password"
+          formControlName="passwordConfirm"
+          autocomplete="new-password"
+          required
+        />
+
+        @if (form.get('passwordConfirm')?.touched) {
+          @if (form.get('passwordConfirm')?.hasError('required')) {
+            <p class="error">Powtórz hasło.</p>
+          } @else if (form.hasError('passwordMismatch')) {
+            <p class="error">Hasła nie pasują do siebie.</p>
+          }
+        }
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <p class="error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="busy()">
+      {{ busy() ? 'Wysyłanie…' : isRegistration ? 'Zarejestruj się' : 'Zaloguj się' }}
+    </button>
+  </form>
+
+  @if (isRegistration) {
+    <p>Masz konto? <a routerLink="/login">Zaloguj się</a>.</p>
+  } @else {
+    <p>Nie masz konta? <a routerLink="/register">Zarejestruj się</a>.</p>
+  }
+</main>

@@ -17,7 +17,7 @@
             <Region HBox.hgrow="ALWAYS"/>
             <Label text="Samochód:" style="-fx-text-fill: white;"/>
             <ComboBox fx:id="carComboBox" promptText="Wybierz samochód" prefWidth="190"/>
-            <Button fx:id="addCarButton" text="Dodaj nowy" disable="true" style="-fx-padding: 6 16;"/>
+            <Button fx:id="addCarButton" text="Dodaj nowy" onAction="#onAddCarButton" style="-fx-padding: 6 16;"/>
             <Button fx:id="deleteCarButton" onAction="#onDeleteCarButton" text="Usuń" style="-fx-padding: 6 16;"/>
         </HBox>
     </top>
@@ -67,7 +67,9 @@
                                     <TextField fx:id="enginePriceTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                                     <Label text="Waga" GridPane.rowIndex="2"/>
                                     <TextField fx:id="engineWeightTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                                    <Label text="Obroty [RPM]" GridPane.rowIndex="3"/>
+                                    <Label text="Maks. obroty [RPM]" GridPane.rowIndex="3"/>
+                                    <TextField fx:id="maxRpmTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                    <Label text="Obroty [RPM]" GridPane.rowIndex="4"/>
                                     <TextField fx:id="rpmTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                                 </GridPane>
                                 <HBox spacing="8">
