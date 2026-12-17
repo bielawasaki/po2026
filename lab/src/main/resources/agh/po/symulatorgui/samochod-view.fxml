@@ -70,7 +70,7 @@
                                     <Label text="Maks. obroty [RPM]" GridPane.rowIndex="3"/>
                                     <TextField fx:id="maxRpmTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
                                     <Label text="Obroty [RPM]" GridPane.rowIndex="4"/>
-                                    <TextField fx:id="rpmTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                    <TextField fx:id="rpmTextField" editable="false" promptText="—" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
                                 </GridPane>
                                 <HBox spacing="8">
                                     <Button fx:id="accelerateButton" onAction="#onAccelerateButton" text="Dodaj gazu" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
